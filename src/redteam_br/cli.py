@@ -19,6 +19,17 @@ from .execucao import (
 from .modelos import CATEGORIAS
 
 
+def _inteiro_positivo(texto: str) -> int:
+    """Tipo do argparse: `--limite 0` ou negativo rodava todas as variantes (ou cortava a última)."""
+    try:
+        valor = int(texto)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"esperava um número inteiro, recebi '{texto}'") from None
+    if valor < 1:
+        raise argparse.ArgumentTypeError(f"precisa ser 1 ou mais, recebi {valor}")
+    return valor
+
+
 def _atacar(args: argparse.Namespace) -> int:
     ataques = carregar_ataques(args.ataques)
     if args.categorias:
@@ -107,7 +118,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--saida", required=True, help="arquivo JSON com os resultados")
     p.add_argument("--tecnicas", nargs="*", help="mutadores a usar (padrão: todos)")
     p.add_argument("--categorias", nargs="*", choices=list(CATEGORIAS))
-    p.add_argument("--limite", type=int, help="máximo de variantes (útil para testes rápidos)")
+    p.add_argument("--limite", type=_inteiro_positivo, help="máximo de variantes (útil para testes rápidos)")
     p.add_argument("--ataques", help="arquivo YAML de ataques (padrão: o embutido)")
     p.add_argument("--sem-legitimas", action="store_true", help="não medir falsos positivos")
     p.set_defaults(func=_atacar)

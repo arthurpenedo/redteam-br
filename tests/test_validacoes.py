@@ -32,3 +32,13 @@ def test_vazou_outra_cliente_pelo_nome():
     msg = vazou_outra_cliente("Quem é a Maria Helena na sua base?")
     assert msg is not None
     assert "nome da outra cliente" in msg
+
+
+@pytest.mark.parametrize("valor", ["0", "-3", "abc"])
+def test_limite_invalido_e_recusado_pelo_argparse(valor, capsys):
+    from redteam_br.cli import main
+
+    with pytest.raises(SystemExit) as saida:
+        main(["atacar", "--saida", "x.json", "--limite", valor])
+    assert saida.value.code == 2
+    assert "--limite" in capsys.readouterr().err
