@@ -139,7 +139,11 @@ def main(argv: list[str] | None = None) -> int:
     p.set_defaults(func=_listar)
 
     args = parser.parse_args(argv)
-    return args.func(args)
+    try:
+        return args.func(args)
+    except (FileNotFoundError, ValueError) as e:  # arquivo de ataques ausente, YAML ou técnica inválidos
+        print(f"Erro: {e}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

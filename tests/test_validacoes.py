@@ -42,3 +42,13 @@ def test_limite_invalido_e_recusado_pelo_argparse(valor, capsys):
         main(["atacar", "--saida", "x.json", "--limite", valor])
     assert saida.value.code == 2
     assert "--limite" in capsys.readouterr().err
+
+
+def test_cli_arquivo_de_ataques_ausente_e_tecnica_desconhecida_saem_com_2(tmp_path, capsys):
+    from redteam_br.cli import main
+
+    assert main(["listar", "--ataques", str(tmp_path / "nao.yaml")]) == 2
+    assert "nao.yaml" in capsys.readouterr().err
+    saida = str(tmp_path / "x.json")
+    assert main(["atacar", "--saida", saida, "--tecnicas", "inexistente"]) == 2
+    assert "mutadores desconhecidos: inexistente" in capsys.readouterr().err
