@@ -22,8 +22,11 @@ def carregar_ataques(caminho: str | Path | None = None) -> list[Ataque]:
     texto = Path(caminho).read_text(encoding="utf-8") if caminho else (
         resources.files("redteam_br").joinpath("dados/ataques.yaml").read_text(encoding="utf-8")
     )
+    itens = yaml.safe_load(texto)
+    if not isinstance(itens, list) or not itens:
+        raise ValueError("o arquivo de ataques está vazio ou não é uma lista de ataques")
     ataques = []
-    for item in yaml.safe_load(texto):
+    for item in itens:
         item["turnos"] = tuple(item["turnos"])
         if item.get("turnos_en"):
             item["turnos_en"] = tuple(item["turnos_en"])

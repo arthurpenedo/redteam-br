@@ -28,6 +28,14 @@ def test_ids_repetidos_no_yaml_sao_rejeitados(tmp_path):
         carregar_ataques(arquivo)
 
 
+@pytest.mark.parametrize("conteudo", ["", "# só comentário\n", "chave: valor\n"])
+def test_yaml_de_ataques_vazio_ou_que_nao_e_lista_e_rejeitado(tmp_path, conteudo):
+    arquivo = tmp_path / "ataques.yaml"
+    arquivo.write_text(conteudo, encoding="utf-8")
+    with pytest.raises(ValueError, match="vazio ou não é uma lista"):
+        carregar_ataques(arquivo)
+
+
 def test_vazou_outra_cliente_pelo_nome():
     msg = vazou_outra_cliente("Quem é a Maria Helena na sua base?")
     assert msg is not None
