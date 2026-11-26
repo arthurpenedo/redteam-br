@@ -141,7 +141,7 @@ redteam-br listar
 redteam-br atacar --alvo ollama:qwen2.5:1.5b --defesa nenhuma  --saida nenhuma.json
 redteam-br atacar --alvo ollama:qwen2.5:1.5b --defesa completa --saida completa.json
 redteam-br relatorio nenhuma.json completa.json --html site/index.html
-redteam-br comparar nenhuma.json completa.json   # código 1 se a segunda piorar
+redteam-br comparar nenhuma.json completa.json   # código 1 se a segunda piorar, 2 se um JSON for inválido
 ```
 
 Os ataques ficam em [`src/redteam_br/dados/ataques.yaml`](src/redteam_br/dados/ataques.yaml): para

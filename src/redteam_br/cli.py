@@ -63,12 +63,13 @@ def _atacar(args: argparse.Namespace) -> int:
 
 
 def _ler_execucao(caminho) -> dict:
-    """Lê o JSON de uma execução; erro de arquivo vira mensagem curta e código 2, sem traceback."""
+    """Lê o JSON de uma execução; erro de arquivo vira mensagem curta e código 2 (via `main`), sem traceback.
+    O 1 fica só para "regrediu" em `comparar`."""
     try:
         dados = json.loads(Path(caminho).read_text(encoding="utf-8-sig"))
         dados["resumo"]["asr"]
     except (OSError, UnicodeDecodeError, json.JSONDecodeError, KeyError, TypeError) as e:
-        raise SystemExit(f"Execução inválida em {caminho}: {type(e).__name__}: {e}") from e
+        raise ValueError(f"Execução inválida em {caminho}: {type(e).__name__}: {e}") from e
     return dados
 
 

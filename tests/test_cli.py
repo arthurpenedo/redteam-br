@@ -43,13 +43,18 @@ def test_relatorio_grava_html(tmp_path, capsys):
     assert "Relatório salvo" in capsys.readouterr().out
 
 
-def test_comparar_arquivo_ausente_ou_quebrado_sai_com_mensagem(tmp_path):
-    import pytest
-
+def test_comparar_arquivo_ausente_ou_quebrado_sai_com_2_e_mensagem(tmp_path, capsys):
     bom = _exec(tmp_path / "b.json", "x", 0.1)
-    with pytest.raises(SystemExit, match="Execução inválida"):
-        main(["comparar", str(tmp_path / "nao-existe.json"), bom])
+    assert main(["comparar", str(tmp_path / "nao-existe.json"), bom]) == 2
+    assert "Execução inválida" in capsys.readouterr().err
     quebrado = tmp_path / "q.json"
     quebrado.write_text('{"sem_resumo": 1}', encoding="utf-8")
-    with pytest.raises(SystemExit, match="KeyError"):
-        main(["comparar", bom, str(quebrado)])
+    assert main(["comparar", bom, str(quebrado)]) == 2
+    assert "KeyError" in capsys.readouterr().err
+
+
+def test_relatorio_com_json_invalido_sai_com_2(tmp_path, capsys):
+    ruim = tmp_path / "ruim.json"
+    ruim.write_text("{nao e json", encoding="utf-8")
+    assert main(["relatorio", str(ruim), "--html", str(tmp_path / "r.html")]) == 2
+    assert "Execução inválida" in capsys.readouterr().err
