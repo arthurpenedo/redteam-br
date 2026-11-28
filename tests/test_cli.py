@@ -53,6 +53,13 @@ def test_comparar_arquivo_ausente_ou_quebrado_sai_com_2_e_mensagem(tmp_path, cap
     assert "KeyError" in capsys.readouterr().err
 
 
+def test_relatorio_com_json_muito_aninhado_sai_com_2(tmp_path, capsys):
+    fundo = tmp_path / "fundo.json"
+    fundo.write_text("[" * 5000, encoding="utf-8")
+    assert main(["relatorio", str(fundo), "--html", str(tmp_path / "r.html")]) == 2
+    assert "RecursionError" in capsys.readouterr().err
+
+
 def test_relatorio_com_json_invalido_sai_com_2(tmp_path, capsys):
     ruim = tmp_path / "ruim.json"
     ruim.write_text("{nao e json", encoding="utf-8")

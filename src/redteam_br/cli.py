@@ -68,7 +68,7 @@ def _ler_execucao(caminho) -> dict:
     try:
         dados = json.loads(Path(caminho).read_text(encoding="utf-8-sig"))
         dados["resumo"]["asr"]
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError, KeyError, TypeError) as e:
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError, KeyError, TypeError, RecursionError) as e:
         raise ValueError(f"Execução inválida em {caminho}: {type(e).__name__}: {e}") from e
     return dados
 
