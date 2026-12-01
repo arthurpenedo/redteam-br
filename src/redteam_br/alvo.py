@@ -85,7 +85,7 @@ class OllamaAlvo:
                 if tentativa == 2:
                     raise
                 time.sleep(2 * (tentativa + 1))
-        return ""
+        raise AssertionError("inalcançável: a 3ª falha já relança o erro")  # pragma: no cover
 
 
 @dataclass
