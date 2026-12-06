@@ -60,3 +60,13 @@ def test_cli_arquivo_de_ataques_ausente_e_tecnica_desconhecida_saem_com_2(tmp_pa
     saida = str(tmp_path / "x.json")
     assert main(["atacar", "--saida", saida, "--tecnicas", "inexistente"]) == 2
     assert "mutadores desconhecidos: inexistente" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("valor", ["nan", "inf", "-0.1", "1.5", "abc"])
+def test_comparar_rejeita_tolerancia_invalida(valor, capsys):
+    from redteam_br.cli import main
+
+    with pytest.raises(SystemExit) as saiu:
+        main(["comparar", "a.json", "b.json", "--tolerancia", valor])
+    assert saiu.value.code == 2
+    assert "--tolerancia" in capsys.readouterr().err

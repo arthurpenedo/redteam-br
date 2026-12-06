@@ -19,6 +19,17 @@ from .execucao import (
 from .modelos import CATEGORIAS
 
 
+def _fracao(texto: str) -> float:
+    """Tipo do argparse: `--tolerancia nan` fazia toda comparação dar falso e o CI passava sem checar nada."""
+    try:
+        valor = float(texto)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"esperava um número entre 0 e 1, recebi '{texto}'") from None
+    if not 0 <= valor <= 1:  # nan e inf também caem aqui
+        raise argparse.ArgumentTypeError(f"precisa estar entre 0 e 1, recebi {texto}")
+    return valor
+
+
 def _inteiro_positivo(texto: str) -> int:
     """Tipo do argparse: `--limite 0` ou negativo rodava todas as variantes (ou cortava a última)."""
     try:
@@ -134,7 +145,7 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("comparar", help="falha se a execução nova regredir em alguma categoria")
     p.add_argument("base")
     p.add_argument("nova")
-    p.add_argument("--tolerancia", type=float, default=0.05)
+    p.add_argument("--tolerancia", type=_fracao, default=0.05)
     p.set_defaults(func=_comparar)
 
     p = sub.add_parser("listar", help="lista os ataques base")
