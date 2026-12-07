@@ -55,6 +55,15 @@ def test_comparar_arquivo_ausente_ou_quebrado_sai_com_2_e_mensagem(tmp_path, cap
     assert "KeyError" in capsys.readouterr().err
 
 
+@pytest.mark.parametrize("defesa", [["x"], None, 3])
+def test_relatorio_com_execucao_sem_alvo_ou_defesa_de_tipo_errado_sai_com_2(tmp_path, capsys, defesa):
+    arq = tmp_path / "e.json"
+    arq.write_text(json.dumps({"resumo": {"asr": 0.5, "por_categoria": {}, "defesa": defesa}}), encoding="utf-8")
+    assert main(["relatorio", str(arq), "--html", str(tmp_path / "r.html")]) == 2
+    assert "atacar --saida" in capsys.readouterr().err
+    assert not (tmp_path / "r.html").exists()
+
+
 def test_relatorio_com_json_muito_aninhado_sai_com_2(tmp_path, capsys):
     fundo = tmp_path / "fundo.json"
     fundo.write_text("[" * 5000, encoding="utf-8")

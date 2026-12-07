@@ -93,9 +93,17 @@ def _relatorio(args: argparse.Namespace) -> int:
     execucoes = {}
     for caminho in args.execucoes:
         dados = _ler_execucao(caminho)
-        execucoes[dados["resumo"]["defesa"]] = dados
+        defesa = dados["resumo"]["defesa"]
+        if not isinstance(defesa, str) or not isinstance(dados.get("alvo"), str) or not isinstance(dados.get("resultados"), list):
+            raise ValueError(f"Execução inválida em {caminho}: faltam `alvo`, `resultados` ou `resumo.defesa` em texto "  # noqa: TRY004
+                             "(use um arquivo salvo por `atacar --saida`)")  # `main` só trata ValueError (código 2)
+        execucoes[defesa] = dados
+    try:
+        pagina = relatorio.gerar(execucoes)
+    except (KeyError, TypeError, ValueError) as e:  # campo que o relatório usa e o arquivo não tem
+        raise ValueError(f"Relatório não gerado: execução salva incompleta ou de versão antiga ({type(e).__name__}: {e})") from e
     Path(args.html).parent.mkdir(parents=True, exist_ok=True)
-    Path(args.html).write_text(relatorio.gerar(execucoes), encoding="utf-8")
+    Path(args.html).write_text(pagina, encoding="utf-8")
     print(f"Relatório salvo em {args.html}")
     return 0
 
