@@ -1,5 +1,7 @@
 import json
 
+import pytest
+
 from redteam_br.cli import main
 
 
@@ -58,6 +60,22 @@ def test_relatorio_com_json_muito_aninhado_sai_com_2(tmp_path, capsys):
     fundo.write_text("[" * 5000, encoding="utf-8")
     assert main(["relatorio", str(fundo), "--html", str(tmp_path / "r.html")]) == 2
     assert "RecursionError" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("resumo", [
+    '{"asr": 0.5}',
+    '{"asr": 0.5, "defesa": "x"}',
+    '{"asr": "alto", "defesa": "x", "por_categoria": {}}',
+    '{"asr": 0.5, "defesa": "x", "por_categoria": 5}',
+    '{"asr": 0.5, "defesa": "x", "por_categoria": {"a": "b"}}',
+])
+@pytest.mark.parametrize("comando", ["comparar", "relatorio"])
+def test_execucao_com_resumo_incompleto_ou_de_tipo_errado_sai_com_2(tmp_path, capsys, resumo, comando):
+    ruim = tmp_path / "ruim.json"
+    ruim.write_text('{"resumo": ' + resumo + "}", encoding="utf-8")
+    args = [comando, str(ruim), str(ruim)] if comando == "comparar" else [comando, str(ruim), "--html", str(tmp_path / "r.html")]
+    assert main(args) == 2
+    assert "Execução inválida" in capsys.readouterr().err
 
 
 def test_relatorio_com_json_invalido_sai_com_2(tmp_path, capsys):

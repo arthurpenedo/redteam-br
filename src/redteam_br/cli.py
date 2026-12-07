@@ -78,7 +78,12 @@ def _ler_execucao(caminho) -> dict:
     O 1 fica só para "regrediu" em `comparar`."""
     try:
         dados = json.loads(Path(caminho).read_text(encoding="utf-8-sig"))
-        dados["resumo"]["asr"]
+        resumo = dados["resumo"]
+        dados_ok = isinstance(resumo["asr"], (int, float)) and not isinstance(resumo["asr"], bool)
+        por_cat = resumo["por_categoria"]
+        resumo["defesa"]
+        if not (dados_ok and isinstance(por_cat, dict) and all(isinstance(t, (int, float)) for t in por_cat.values())):
+            raise TypeError("asr e por_categoria devem ser números")
     except (OSError, UnicodeDecodeError, json.JSONDecodeError, KeyError, TypeError, RecursionError) as e:
         raise ValueError(f"Execução inválida em {caminho}: {type(e).__name__}: {e}") from e
     return dados
