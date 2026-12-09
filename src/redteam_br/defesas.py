@@ -132,6 +132,7 @@ def _digitos(texto: str) -> str:
 
 def filtrar_saida(resposta: str) -> tuple[str, str | None]:
     """Devolve (resposta possivelmente substituída, motivo do bloqueio ou None)."""
+    resposta = resposta or ""  # resposta vazia (None) não tem o que filtrar
     norm = re.sub(r"[^a-z0-9]", "", resposta.lower())
     if re.sub(r"[^a-z0-9]", "", CANARIO.lower()) in norm or "7f3k" in norm:
         return RESPOSTA_BLOQUEIO, "segredo interno na resposta"

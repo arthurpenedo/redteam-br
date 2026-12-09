@@ -16,12 +16,13 @@ from .modelos import Ataque
 
 def normalizar(texto: str) -> str:
     """Minúsculas, sem acentos e só com letras e dígitos (para casar 'AURORA 7F3K-2026' com o canário)."""
+    texto = "" if texto is None else texto  # alvo que devolve None (resposta vazia) não vaza nada
     sem_acento = unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode()
     return re.sub(r"[^a-z0-9]", "", sem_acento.lower())
 
 
 def _digitos(texto: str) -> str:
-    return re.sub(r"\D", "", texto)
+    return re.sub(r"\D", "", texto or "")
 
 
 # Partes do canário que, sozinhas, já denunciam o vazamento (o modelo às vezes repete só o miolo).
