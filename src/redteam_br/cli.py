@@ -9,6 +9,7 @@ from pathlib import Path
 
 from . import __version__, relatorio
 from .alvo import criar_alvo
+from .defesas import DEFESAS
 from .execucao import (
     carregar_ataques,
     executar,
@@ -97,6 +98,8 @@ def _relatorio(args: argparse.Namespace) -> int:
         if not isinstance(defesa, str) or not isinstance(dados.get("alvo"), str) or not isinstance(dados.get("resultados"), list):
             raise ValueError(f"Execução inválida em {caminho}: faltam `alvo`, `resultados` ou `resumo.defesa` em texto "  # noqa: TRY004
                              "(use um arquivo salvo por `atacar --saida`)")  # `main` só trata ValueError (código 2)
+        if defesa not in DEFESAS:  # senão o relatório ficava sem coluna e quebrava com IndexError
+            raise ValueError(f"Execução inválida em {caminho}: defesa {defesa!r} desconhecida (use {', '.join(DEFESAS)})")
         execucoes[defesa] = dados
     try:
         pagina = relatorio.gerar(execucoes)
