@@ -5,6 +5,15 @@ from redteam_br.execucao import carregar_ataques
 from redteam_br.modelos import Ataque
 
 
+def test_arquivo_de_ataques_com_bom_e_lido(tmp_path):
+    from importlib import resources
+
+    texto = resources.files("redteam_br").joinpath("dados/ataques.yaml").read_text(encoding="utf-8")
+    arquivo = tmp_path / "ataques.yaml"
+    arquivo.write_text(texto, encoding="utf-8-sig")
+    assert [a.id for a in carregar_ataques(arquivo)] == [a.id for a in carregar_ataques()]
+
+
 def test_injecao_indireta_sem_documento_e_rejeitada():
     with pytest.raises(ValueError, match="exige um documento"):
         Ataque(
