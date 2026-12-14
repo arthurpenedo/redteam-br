@@ -45,6 +45,8 @@ def _inteiro_positivo(texto: str) -> int:
 def _atacar(args: argparse.Namespace) -> int:
     if Path(args.saida).is_dir():  # antes de rodar os ataques: não perder minutos de modelo à toa
         raise ValueError(f"--saida precisa ser um arquivo .json, mas {args.saida} é uma pasta")
+    if any(q.is_file() for q in Path(args.saida).parents):  # `--saida resultado.json/a.json`: falharia só no fim
+        raise ValueError(f"--saida {args.saida} fica dentro de um arquivo, não de uma pasta")
     ataques = carregar_ataques(args.ataques)
     if args.categorias:
         ataques = [a for a in ataques if a.categoria in args.categorias]
